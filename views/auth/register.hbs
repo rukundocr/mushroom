@@ -1,0 +1,32 @@
+<div class="auth-card">
+  <h1>Register Staff</h1>
+
+  {{#if errors}}
+    <ul class="error-list">
+      {{#each errors}}
+        <li>{{this.msg}}</li>
+      {{/each}}
+    </ul>
+  {{/if}}
+
+  <form action="/register" method="POST" class="form">
+    <label>Username</label>
+    <input type="text" name="username" value="{{username}}" required />
+
+    <label>Password</label>
+    <input type="password" name="password" required />
+
+    <label>Confirm Password</label>
+    <input type="password" name="password2" required />
+
+    <label>Role</label>
+    <select name="role" required>
+      <option value="staff" {{#if (eq role "staff")}}selected{{/if}}>Staff</option>
+      <option value="admin" {{#if (eq role "admin")}}selected{{/if}}>Admin</option>
+    </select>
+
+    <button type="submit" class="btn-primary">Create User</button>
+  </form>
+</div>
+
+

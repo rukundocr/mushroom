@@ -1,0 +1,367 @@
+<div class="page-header">
+  <h1>Harvest Records</h1>
+  <button id="openHarvestModal" class="btn-primary" style="color: #ffffff !important;">Add New Harvest</button>
+</div>
+
+<!-- Stats Summary Section -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card" style="border-top: 4px solid var(--accent-blue);">
+    <span class="stat-label">Total Harvested</span>
+    <span class="stat-value" id="totalHarvested">0.00 Kg</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid var(--accent-green);">
+    <span class="stat-label">Total Sold</span>
+    <span class="stat-value" id="totalSold">0.00 Kg</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid #f59e0b;">
+    <span class="stat-label">Total Waste</span>
+    <span class="stat-value" id="totalWaste" style="color: #f59e0b;">0.00 Kg</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid #8b5cf6;">
+    <span class="stat-label">Total Revenue</span>
+    <span class="stat-value" id="totalRevenue" style="color: #a78bfa;">RWF 0</span>
+  </div>
+</div>
+
+<!-- Filter Section -->
+<div class="auth-card" style="max-width: 100%; margin: 0 0 24px 0; padding: 20px;">
+  <div style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
+      <label>Project</label>
+      <select id="filterProject" class="form-input"
+        style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
+        <option value="">All Projects</option>
+        {{#each projects}}
+        <option value="{{name}}">{{name}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <label>From Date</label>
+      <input type="date" id="filterFromDate" class="form-input"
+        style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <label>To Date</label>
+      <input type="date" id="filterToDate" class="form-input"
+        style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
+    </div>
+    <div style="flex: 0;">
+      <button id="clearFilters" class="btn-secondary" style="margin-top: 0; padding: 10px 20px;">Clear Filters</button>
+    </div>
+  </div>
+</div>
+
+<!-- Harvest Data Table -->
+<table id="harvestTable" class="data-table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Project</th>
+      <th>Harvested (Kg)</th>
+      <th>Sold (Kg)</th>
+      <th>Waste (Kg)</th>
+      <th>Price/Kg</th>
+      <th>Revenue</th>
+      <th style="width: 100px;">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each harvests}}
+    <tr style="color: #ffffff;">
+      <td data-order="{{date}}">{{formatDate date}}</td>
+      <td><strong>{{projectId.name}}</strong></td>
+      <td class="val-harvested">{{kgHarvested}}</td>
+      <td class="val-sold">{{kgSold}}</td>
+      <td class="val-waste">{{wasteKg}}</td>
+      <td>{{currency pricePerKg}}</td>
+      <td class="val-revenue" data-value="{{totalRevenue}}">{{currency totalRevenue}}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="btn-icon edit-harvest-btn" data-id="{{_id}}" data-project="{{projectId._id}}"
+            data-date="{{date}}" data-harvested="{{kgHarvested}}" data-sold="{{kgSold}}" data-price="{{pricePerKg}}"
+            title="Edit">✎</button>
+
+          <form action="/harvests/{{_id}}?_method=DELETE" method="POST"
+            onsubmit="return confirm('Delete this record?')">
+            <button type="submit" class="btn-icon btn-delete" title="Delete">🗑</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {{/each}}
+  </tbody>
+</table>
+
+<!-- Add Harvest Modal -->
+<div id="harvestModal" class="modal">
+  <div class="modal-content" style="max-width: 600px;">
+    <span class="close-modal harvest-close">&times;</span>
+    <div class="modal-header">
+      <h2>Add New Harvest</h2>
+      <p style="font-size: 0.85rem; color: #888;">Record production and sales for a specific project.</p>
+    </div>
+
+    <form action="/harvests/daily-entry" method="POST" class="form">
+      <label>Select Active Project</label>
+      <select name="projectId" required>
+        <option value="" disabled selected>-- Choose Project --</option>
+        {{#each projects}}
+        <option value="{{_id}}">{{name}} ({{species}})</option>
+        {{else}}
+        <option value="" disabled>No active projects found. Please create one first.</option>
+        {{/each}}
+      </select>
+
+      <fieldset style="border: 1px solid #333; padding: 20px; border-radius: 8px; background: #1a1a1a;">
+        <legend style="padding: 0 10px; color: #1976d2; font-weight: bold;">Harvest Details</legend>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div>
+            <label>Entry Date</label>
+            <input type="date" name="date" id="harvestDateInput" required />
+          </div>
+          <div>
+            <label>Kg Harvested</label>
+            <input type="number" step="0.01" name="kgHarvested" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+          <div>
+            <label>Kg Sold</label>
+            <input type="number" step="0.01" name="kgSold" placeholder="0.00" required />
+          </div>
+          <div>
+            <label>Waste (Kg)</label>
+            <input type="number" step="0.01" name="wasteKg" id="harvestWaste" placeholder="0.00" readonly
+              style="background: #2a2a2a; border-color: #444;" />
+          </div>
+        </div>
+
+        <div style="display: block; margin-top: 15px;">
+          <label>Price per kg (RWF)</label>
+          <input type="number" step="0.01" name="pricePerKg" placeholder="0" required />
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 24px; padding: 12px;">Save
+        Records</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Harvest Modal -->
+<div id="editHarvestModal" class="modal">
+  <div class="modal-content" style="max-width: 600px;">
+    <span class="close-modal edit-harvest-close">&times;</span>
+    <div class="modal-header">
+      <h2>Edit Harvest Record</h2>
+      <p style="font-size: 0.85rem; color: #888;">Update production or sales data.</p>
+    </div>
+
+    <form id="editHarvestForm" method="POST" class="form">
+      <label>Select Project</label>
+      <select name="projectId" id="edit_harvest_projectId" required>
+        {{#each projects}}
+        <option value="{{_id}}">{{name}}</option>
+        {{/each}}
+      </select>
+
+      <fieldset style="border: 1px solid #333; padding: 20px; border-radius: 8px; background: #1a1a1a;">
+        <legend style="padding: 0 10px; color: #3b82f6; font-weight: bold;">Harvest Details</legend>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div>
+            <label>Entry Date</label>
+            <input type="date" name="date" id="edit_harvest_date" required />
+          </div>
+          <div>
+            <label>Kg Harvested</label>
+            <input type="number" step="0.01" name="kgHarvested" id="edit_harvest_harvested" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+          <div>
+            <label>Kg Sold</label>
+            <input type="number" step="0.01" name="kgSold" id="edit_harvest_sold" required />
+          </div>
+          <div>
+            <label>Waste (Kg)</label>
+            <input type="number" step="0.01" name="wasteKg" id="edit_harvest_waste" readonly
+              style="background: #2a2a2a; border-color: #444;" />
+          </div>
+        </div>
+
+        <div style="display: block; margin-top: 15px;">
+          <label>Price per kg (RWF)</label>
+          <input type="number" step="0.01" name="pricePerKg" id="edit_harvest_price" required />
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 24px; padding: 12px;">Update
+        Record</button>
+    </form>
+  </div>
+</div>
+
+<!-- Load DataTables Resources -->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<style>
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_processing,
+  .dataTables_wrapper .dataTables_paginate {
+    color: #888 !important;
+    margin-bottom: 10px;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    background: #121212;
+    color: #fff;
+    border: 1px solid #333;
+    padding: 5px 10px;
+    border-radius: 4px;
+  }
+
+  table.dataTable tbody tr {
+    background-color: transparent;
+  }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize DataTable
+    const table = $('#harvestTable').DataTable({
+      "order": [[0, "desc"]],
+      "pageLength": 25,
+      "dom": 'lfrtip'
+    });
+
+    // Modal Logic
+    const modal = document.getElementById('harvestModal');
+    const btn = document.getElementById('openHarvestModal');
+    const span = document.querySelector('.harvest-close');
+    const dateInput = document.getElementById('harvestDateInput');
+
+    btn.onclick = function () {
+      modal.style.display = "block";
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    span.onclick = function () { modal.style.display = "none"; }
+    window.onclick = function (event) { if (event.target == modal) modal.style.display = "none"; }
+
+    // Edit Harvest Logic
+    const editModal = document.getElementById('editHarvestModal');
+    const editSpan = document.querySelector('.edit-harvest-close');
+
+    $('.edit-harvest-btn').on('click', function () {
+      const id = $(this).data('id');
+      const project = $(this).data('project');
+      const date = $(this).data('date');
+      const harvested = $(this).data('harvested');
+      const sold = $(this).data('sold');
+      const price = $(this).data('price');
+
+      $('#edit_harvest_projectId').val(project);
+      $('#edit_harvest_date').val(new Date(date).toISOString().split('T')[0]);
+      $('#edit_harvest_harvested').val(harvested);
+      $('#edit_harvest_sold').val(sold);
+      $('#edit_harvest_price').val(price);
+      $('#edit_harvest_waste').val((parseFloat(harvested) || 0) - (parseFloat(sold) || 0));
+
+      $('#editHarvestForm').attr('action', `/harvests/${id}?_method=PUT`);
+      editModal.style.display = "block";
+    });
+
+    // Auto-calculate Waste in Add Modal
+    $('input[name="kgHarvested"], input[name="kgSold"]').on('input', function () {
+      const harvested = parseFloat($('input[name="kgHarvested"]').val()) || 0;
+      const sold = parseFloat($('input[name="kgSold"]').val()) || 0;
+      $('#harvestWaste').val((harvested - sold).toFixed(2));
+    });
+
+    // Auto-calculate Waste in Edit Modal
+    $('#edit_harvest_harvested, #edit_harvest_sold').on('input', function () {
+      const harvested = parseFloat($('#edit_harvest_harvested').val()) || 0;
+      const sold = parseFloat($('#edit_harvest_sold').val()) || 0;
+      $('#edit_harvest_waste').val((harvested - sold).toFixed(2));
+    });
+
+    editSpan.onclick = function () { editModal.style.display = "none"; }
+    $(window).on('click', function (event) {
+      if (event.target == editModal) editModal.style.display = "none";
+    });
+
+    // Custom Date Range Filter
+    $.fn.dataTable.ext.search.push(
+      function (settings, data, dataIndex) {
+        var from = $('#filterFromDate').val();
+        var to = $('#filterToDate').val();
+        var rowDate = data[0]; // Date is in the first column
+
+        // Convert formatted date (e.g. "27 Feb 2026") back to comparable timestamp if needed
+        // But DataTables provides the raw content from data-order if available
+        var timestamp = $(table.row(dataIndex).node()).find('td:first').data('order');
+        var d = new Date(timestamp).getTime();
+
+        if (from) { var f = new Date(from).getTime(); if (d < f) return false; }
+        if (to) { var t = new Date(to).getTime(); if (d > t) return false; }
+
+        return true;
+      }
+    );
+
+    function updateStats() {
+      let totalH = 0;
+      let totalS = 0;
+      let totalW = 0;
+      let totalR = 0;
+
+      table.rows({ search: 'applied' }).every(function () {
+        const data = this.node();
+        totalH += parseFloat($(data).find('.val-harvested').text()) || 0;
+        totalS += parseFloat($(data).find('.val-sold').text()) || 0;
+        totalW += parseFloat($(data).find('.val-waste').text()) || 0;
+        totalR += parseFloat($(data).find('.val-revenue').data('value')) || 0;
+      });
+
+      $('#totalHarvested').text(totalH.toFixed(2) + ' Kg');
+      $('#totalSold').text(totalS.toFixed(2) + ' Kg');
+      $('#totalWaste').text(totalW.toFixed(2) + ' Kg');
+      $('#totalRevenue').text('RWF ' + totalR.toLocaleString());
+    }
+
+    // Update stats on load and on filter
+    updateStats();
+    table.on('draw', updateStats);
+
+    $('#filterFromDate, #filterToDate, #filterProject').on('change', function () {
+      table.draw();
+    });
+
+    $('#clearFilters').on('click', function () {
+      $('#filterFromDate, #filterToDate, #filterProject').val('');
+      table.draw();
+    });
+
+    // Project column filter logic
+    $.fn.dataTable.ext.search.push(
+      function (settings, data, dataIndex) {
+        var selectedProject = $('#filterProject').val();
+        var rowProject = data[1]; // Project is in the second column (index 1)
+
+        if (selectedProject === "" || rowProject.includes(selectedProject)) {
+          return true;
+        }
+        return false;
+      }
+    );
+  });
+</script>

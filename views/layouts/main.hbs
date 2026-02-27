@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{title}} | Mushroom Manager</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      {{> _navbar}}
+      <div class="app-main">
+        <header class="topbar">
+          <button id="sidebar-toggle" class="sidebar-toggle">☰</button>
+          <div class="topbar-user">
+            {{#if user}}
+              <span>{{user.username}} ({{user.role}})</span>
+            {{/if}}
+          </div>
+        </header>
+        <main class="container">
+          {{> _msg}}
+          {{{body}}}
+        </main>
+      </div>
+    </div>
+    <script src="/js/main.js"></script>
+  </body>
+</html>
+
+

@@ -1,0 +1,252 @@
+<div class="page-header">
+  <h1>Expense Records</h1>
+  <button id="openExpenseModal" class="btn-primary" style="color: #ffffff !important;">Add New Expense</button>
+</div>
+
+<!-- Stats Summary Section -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <span class="stat-label">Total Expenses</span>
+    <span class="stat-value" id="totalExpenses">RWF 0</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Expense Count</span>
+    <span class="stat-value" id="expenseCount">0</span>
+  </div>
+</div>
+
+<!-- Filter Section -->
+<div class="auth-card" style="max-width: 100%; margin: 0 0 24px 0; padding: 16px;">
+  <div style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
+      <label>From Date</label>
+      <input type="date" id="filterFromDate" class="form-input">
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <label>To Date</label>
+      <input type="date" id="filterToDate" class="form-input">
+    </div>
+    <div style="flex: 0;">
+      <button id="clearFilters" class="btn-secondary" style="margin-top: 0;">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Data Table -->
+<table id="expenseTable" class="data-table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Project</th>
+      <th>Reason</th>
+      <th>Amount</th>
+      <th style="width: 100px;">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each expenses}}
+    <tr style="color: #ffffff;">
+      <td data-order="{{date}}">{{formatDate date}}</td>
+      <td><strong>{{projectId.name}}</strong></td>
+      <td>{{reason}}</td>
+      <td class="val-amount" data-value="{{amount}}">{{currency amount}}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="btn-icon edit-expense-btn" data-id="{{_id}}" data-project="{{projectId._id}}"
+            data-date="{{date}}" data-reason="{{reason}}" data-amount="{{amount}}" title="Edit">✎</button>
+
+          <form action="/expenses/{{_id}}?_method=DELETE" method="POST"
+            onsubmit="return confirm('Delete this expense?')">
+            <button type="submit" class="btn-icon btn-delete" title="Delete">🗑</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {{/each}}
+  </tbody>
+</table>
+
+<!-- Add Expense Modal -->
+<div id="expenseModal" class="modal">
+  <div class="modal-content" style="max-width: 500px;">
+    <span class="close-modal expense-close">&times;</span>
+    <div class="modal-header">
+      <h2>Add New Expense</h2>
+      <p style="font-size: 0.85rem; color: #888;">Record a business expense for a specific project.</p>
+    </div>
+
+    <form action="/expenses" method="POST" class="form">
+      <label>Select Project</label>
+      <select name="projectId" required>
+        <option value="" disabled selected>-- Choose Project --</option>
+        {{#each projects}}
+        <option value="{{_id}}">{{name}}</option>
+        {{/each}}
+      </select>
+
+      <label>Date</label>
+      <input type="date" name="date" id="expenseDateInput" required />
+
+      <label>Description / Reason</label>
+      <input type="text" name="reason" placeholder="e.g. Seed purchase, transport" required />
+
+      <label>Amount (RWF)</label>
+      <input type="number" step="0.01" name="amount" placeholder="0" required />
+
+      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 24px; padding: 12px;">Save
+        Expense</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Expense Modal -->
+<div id="editExpenseModal" class="modal">
+  <div class="modal-content" style="max-width: 500px;">
+    <span class="close-modal edit-expense-close">&times;</span>
+    <div class="modal-header">
+      <h2>Edit Expense</h2>
+      <p style="font-size: 0.85rem; color: #888;">Update the details of this expense.</p>
+    </div>
+
+    <form id="editExpenseForm" method="POST" class="form">
+      <label>Select Project</label>
+      <select name="projectId" id="edit_expense_projectId" required>
+        {{#each projects}}
+        <option value="{{_id}}">{{name}}</option>
+        {{/each}}
+      </select>
+
+      <label>Date</label>
+      <input type="date" name="date" id="edit_expense_date" required />
+
+      <label>Description / Reason</label>
+      <input type="text" name="reason" id="edit_expense_reason" placeholder="e.g. Seed purchase, transport" required />
+
+      <label>Amount (RWF)</label>
+      <input type="number" step="0.01" name="amount" id="edit_expense_amount" placeholder="0" required />
+
+      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 24px; padding: 12px;">Update
+        Expense</button>
+    </form>
+  </div>
+</div>
+
+<!-- Load DataTables Resources -->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<style>
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_processing,
+  .dataTables_wrapper .dataTables_paginate {
+    color: #888 !important;
+    margin-bottom: 10px;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    background: #121212;
+    color: #fff;
+    border: 1px solid #333;
+    padding: 5px 10px;
+    border-radius: 4px;
+  }
+
+  table.dataTable tbody tr {
+    background-color: transparent;
+  }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize DataTable
+    const table = $('#expenseTable').DataTable({
+      "order": [[0, "desc"]],
+      "pageLength": 25,
+      "dom": 'lfrtip'
+    });
+
+    // Modal Logic
+    const modal = document.getElementById('expenseModal');
+    const btn = document.getElementById('openExpenseModal');
+    const span = document.querySelector('.expense-close');
+    const dateInput = document.getElementById('expenseDateInput');
+
+    btn.onclick = function () {
+      modal.style.display = "block";
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    span.onclick = function () { modal.style.display = "none"; }
+    window.onclick = function (event) { if (event.target == modal) modal.style.display = "none"; }
+
+    // Edit Expense Logic
+    const editModal = document.getElementById('editExpenseModal');
+    const editSpan = document.querySelector('.edit-expense-close');
+
+    $('.edit-expense-btn').on('click', function () {
+      const id = $(this).data('id');
+      const project = $(this).data('project');
+      const date = $(this).data('date');
+      const reason = $(this).data('reason');
+      const amount = $(this).data('amount');
+
+      $('#edit_expense_projectId').val(project);
+      $('#edit_expense_date').val(new Date(date).toISOString().split('T')[0]);
+      $('#edit_expense_reason').val(reason);
+      $('#edit_expense_amount').val(amount);
+
+      $('#editExpenseForm').attr('action', `/expenses/${id}?_method=PUT`);
+      editModal.style.display = "block";
+    });
+
+    editSpan.onclick = function () { editModal.style.display = "none"; }
+    $(window).on('click', function (event) {
+      if (event.target == editModal) editModal.style.display = "none";
+    });
+
+    // Custom Date Range Filter
+    $.fn.dataTable.ext.search.push(
+      function (settings, data, dataIndex) {
+        var from = $('#filterFromDate').val();
+        var to = $('#filterToDate').val();
+        var timestamp = $(table.row(dataIndex).node()).find('td:first').data('order');
+        var d = new Date(timestamp).getTime();
+
+        if (from) { var f = new Date(from).getTime(); if (d < f) return false; }
+        if (to) { var t = new Date(to).getTime(); if (d > t) return false; }
+
+        return true;
+      }
+    );
+
+    function updateStats() {
+      let totalE = 0;
+      let count = 0;
+
+      table.rows({ search: 'applied' }).every(function () {
+        const data = this.node();
+        totalE += parseFloat($(data).find('.val-amount').data('value')) || 0;
+        count++;
+      });
+
+      $('#totalExpenses').text('RWF ' + totalE.toLocaleString());
+      $('#expenseCount').text(count);
+    }
+
+    // Update stats on load and on filter
+    updateStats();
+    table.on('draw', updateStats);
+
+    $('#filterFromDate, #filterToDate').on('change', function () {
+      table.draw();
+    });
+
+    $('#clearFilters').on('click', function () {
+      $('#filterFromDate, #filterToDate').val('');
+      table.draw();
+    });
+  });
+</script>

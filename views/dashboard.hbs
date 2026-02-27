@@ -1,0 +1,183 @@
+<div class="page-header">
+  <h1>Dashboard</h1>
+</div>
+
+<!-- Project Selector Filter -->
+<div class="auth-card" style="max-width: 100%; margin: 0 0 24px 0; padding: 20px;">
+  <form method="GET" action="/" style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 240px;">
+      <label
+        style="display: block; margin-bottom: 8px; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);">Select
+        Project for Analysis</label>
+      <select name="project" id="project" onchange="this.form.submit()"
+        style="width: 100%; padding: 12px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; cursor: pointer;">
+        {{#each activeProjects}}
+        <option value="{{this._id}}" {{#if ../selectedProject}}{{#if (eq ../selectedProject._id
+          this._id)}}selected{{/if}}{{/if}}>
+          {{this.name}}
+        </option>
+        {{else}}
+        <option value="">No Projects Found</option>
+        {{/each}}
+      </select>
+    </div>
+    <div style="flex: 2;"></div>
+  </form>
+</div>
+
+{{#if stats}}
+<div class="stats-grid">
+  <div class="stat-card" style="border-top: 4px solid var(--accent-blue);">
+    <span class="stat-label">Total Seeds</span>
+    <span class="stat-value">{{stats.totalSeeds}}</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid var(--accent-green);">
+    <span class="stat-label">Total Harvest</span>
+    <span class="stat-value">{{stats.totalKgHarvested}} Kg</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid #f59e0b;">
+    <span class="stat-label">Total Waste</span>
+    <span class="stat-value" style="color: #f59e0b;">{{stats.totalWaste}} Kg</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid #8b5cf6;">
+    <span class="stat-label">Total Revenue</span>
+    <span class="stat-value" style="color: #a78bfa;">{{currency stats.totalRevenue}}</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid var(--accent-red);">
+    <span class="stat-label">Total Expenses</span>
+    <span class="stat-value" style="color: var(--accent-red);">{{currency stats.totalExpenses}}</span>
+  </div>
+  <div class="stat-card" style="border-top: 4px solid #06b6d4;">
+    <span class="stat-label">Net Profit</span>
+    <span class="stat-value" style="color: #22d3ee;">{{currency stats.netProfit}}</span>
+  </div>
+</div>
+
+<!-- Charts Grid Section -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-top: 24px;">
+
+  <!-- Harvest Trend Chart -->
+  <div class="auth-card" style="padding: 24px;">
+    <h3 style="margin-bottom: 24px; color: var(--text-secondary);">Production Trend (Kg)</h3>
+    <div style="height: 350px; width: 100%;">
+      <canvas id="harvestChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Revenue Trend Chart -->
+  <div class="auth-card" style="padding: 24px;">
+    <h3 style="margin-bottom: 24px; color: var(--text-secondary);">Revenue Trend (RWF)</h3>
+    <div style="height: 350px; width: 100%;">
+      <canvas id="revenueChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const rawData = `{{{json stats.harvestsHistory}}}`;
+    let history = [];
+    try {
+      history = JSON.parse(rawData);
+    } catch (e) {
+      console.error('Error parsing chart data:', e);
+    }
+
+    if (!history || history.length === 0) {
+      const msg = '<div style="height: 100%; display: flex; align-items: center; justify-content: center; color: #64748b;">No data available.</div>';
+      document.getElementById('harvestChart').parentElement.innerHTML = msg;
+      document.getElementById('revenueChart').parentElement.innerHTML = msg;
+      return;
+    }
+
+    const labels = history.map(h => {
+      const d = new Date(h.date);
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    });
+    const harvestData = history.map(h => h.kgHarvested);
+    const revenueData = history.map(h => h.totalRevenue);
+
+    const commonOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          padding: 12,
+          backgroundColor: '#1e293b',
+          titleColor: '#f8fafc',
+          bodyColor: '#94a3b8',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1
+        }
+      },
+      scales: {
+        y: {
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#94a3b8' }
+        },
+        x: {
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#94a3b8' }
+        }
+      }
+    };
+
+    // Production Chart
+    const hCtx = document.getElementById('harvestChart').getContext('2d');
+    new Chart(hCtx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Kg Harvested',
+          data: harvestData,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: commonOptions
+    });
+
+    // Revenue Chart
+    const rCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(rCtx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Revenue (RWF)',
+          data: revenueData,
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139, 92, 246, 0.1)',
+          borderWidth: 3,
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        ...commonOptions,
+        scales: {
+          ...commonOptions.scales,
+          y: {
+            ...commonOptions.scales.y,
+            ticks: {
+              color: '#94a3b8',
+              callback: (val) => 'RWF ' + val.toLocaleString()
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+{{else}}
+<div class="auth-card" style="text-align: center; padding: 40px;">
+  <p style="color: var(--text-secondary);">No project data available. Please select or create a project.</p>
+</div>
+{{/if}}
