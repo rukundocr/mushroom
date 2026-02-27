@@ -1,12 +1,12 @@
 <div class="auth-card">
-  <h1>Register Staff</h1>
+  <h1>Add User</h1>
 
   {{#if errors}}
-    <ul class="error-list">
-      {{#each errors}}
-        <li>{{this.msg}}</li>
-      {{/each}}
-    </ul>
+  <ul class="error-list">
+    {{#each errors}}
+    <li>{{this.msg}}</li>
+    {{/each}}
+  </ul>
   {{/if}}
 
   <form action="/register" method="POST" class="form">
@@ -21,12 +21,10 @@
 
     <label>Role</label>
     <select name="role" required>
-      <option value="staff" {{#if (eq role "staff")}}selected{{/if}}>Staff</option>
-      <option value="admin" {{#if (eq role "admin")}}selected{{/if}}>Admin</option>
+      <option value="staff" {{#if (eq role "staff" )}}selected{{/if}}>Staff</option>
+      <option value="admin" {{#if (eq role "admin" )}}selected{{/if}}>Admin</option>
     </select>
 
     <button type="submit" class="btn-primary">Create User</button>
   </form>
 </div>
-
-

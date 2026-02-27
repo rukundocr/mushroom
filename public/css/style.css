@@ -133,16 +133,27 @@ a {
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  color: var(--text-secondary);
+  color: #ffffff !important;
   border-radius: 8px;
   margin-bottom: 4px;
   transition: all 0.2s;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .sidebar-nav a:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
+}
+
+.sidebar-nav a.add-user-link {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  margin-top: 15px;
+  color: #ffffff !important;
+}
+
+.sidebar-nav a.add-user-link:hover {
+  background: rgba(59, 130, 246, 0.4);
 }
 
 .sidebar-nav a.active {

@@ -1,14 +1,14 @@
-<div class="auth-card">
-  <h1>Login</h1>
+<div class="auth-card" style="margin: 0; width: 100%; max-width: 400px;">
+  <h1 style="text-align: center; margin-bottom: 24px;">Login</h1>
   <form action="/login" method="POST" class="form">
     <label>Username</label>
-    <input type="text" name="username" required />
+    <input type="text" name="username" placeholder="Enter your username" required autofocus />
 
     <label>Password</label>
-    <input type="password" name="password" required />
+    <input type="password" name="password" placeholder="Enter your password" required />
 
-    <button type="submit" class="btn-primary">Login</button>
+    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+      Login
+    </button>
   </form>
 </div>
-
-

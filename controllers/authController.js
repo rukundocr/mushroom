@@ -96,7 +96,7 @@ exports.getDashboard = async (req, res, next) => {
 
 // Auth views & actions
 exports.getLogin = (req, res) => {
-  res.render('auth/login', { title: 'Login' });
+  res.render('auth/login', { title: 'Login', layout: 'auth' });
 };
 
 exports.postLogin = passport.authenticate('local', {
@@ -114,7 +114,7 @@ exports.logout = (req, res, next) => {
 };
 
 exports.getRegister = (req, res) => {
-  res.render('auth/register', { title: 'Register Staff' });
+  res.render('auth/register', { title: 'Add User' });
 };
 
 exports.postRegister = async (req, res) => {
@@ -133,7 +133,7 @@ exports.postRegister = async (req, res) => {
 
   if (errors.length > 0) {
     return res.render('auth/register', {
-      title: 'Register Staff',
+      title: 'Add User',
       errors,
       username,
       role
@@ -145,7 +145,7 @@ exports.postRegister = async (req, res) => {
     if (existingUser) {
       errors.push({ msg: 'Username already exists' });
       return res.render('auth/register', {
-        title: 'Register Staff',
+        title: 'Add User',
         errors,
         username,
         role
