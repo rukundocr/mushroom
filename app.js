@@ -52,7 +52,9 @@ app.engine(
     }
   })
 );
+app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
+app.set('trust proxy', 1);
 
 // Logger
 app.use(morgan('dev'));
