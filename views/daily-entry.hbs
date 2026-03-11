@@ -4,7 +4,7 @@
 </div>
 
 <!-- Stats Summary Section -->
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid">
   <div class="stat-card" style="border-top: 4px solid var(--accent-blue);">
     <span class="stat-label">Total Harvested</span>
     <span class="stat-value" id="totalHarvested">0.00 Kg</span>
@@ -24,9 +24,9 @@
 </div>
 
 <!-- Filter Section -->
-<div class="auth-card" style="max-width: 100%; margin: 0 0 24px 0; padding: 20px;">
-  <div style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
-    <div style="flex: 1; min-width: 200px;">
+<div class="card-glass" style="margin-bottom: 24px;">
+  <div class="flex-wrap" style="align-items: flex-end;">
+    <div style="flex: 1; min-width: 150px;">
       <label>Project</label>
       <select id="filterProject" class="form-input"
         style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
@@ -36,18 +36,18 @@
         {{/each}}
       </select>
     </div>
-    <div style="flex: 1; min-width: 200px;">
+    <div style="flex: 1; min-width: 150px;">
       <label>From Date</label>
       <input type="date" id="filterFromDate" class="form-input"
         style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
     </div>
-    <div style="flex: 1; min-width: 200px;">
+    <div style="flex: 1; min-width: 150px;">
       <label>To Date</label>
       <input type="date" id="filterToDate" class="form-input"
         style="width: 100%; padding: 10px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; margin-bottom: 0;">
     </div>
-    <div style="flex: 0;">
-      <button id="clearFilters" class="btn-secondary" style="margin-top: 0; padding: 10px 20px;">Clear Filters</button>
+    <div style="flex: 0; min-width: 100px;">
+      <button id="clearFilters" class="btn-secondary" style="margin-top: 0; padding: 10px 20px;">Clear</button>
     </div>
   </div>
 </div>
@@ -113,10 +113,13 @@
         {{/each}}
       </select>
 
-      <fieldset style="border: 1px solid #333; padding: 20px; border-radius: 8px; background: #1a1a1a;">
-        <legend style="padding: 0 10px; color: #1976d2; font-weight: bold;">Harvest Details</legend>
+      <fieldset
+        style="border: 1px solid var(--border-glass); padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.2);">
+        <legend style="padding: 0 10px; color: var(--accent-blue); font-weight: bold; font-size: 0.9rem;">Harvest
+          Details</legend>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div class="grid-layout"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px;">
           <div>
             <label>Entry Date</label>
             <input type="date" name="date" id="harvestDateInput" required />
@@ -125,9 +128,6 @@
             <label>Kg Harvested</label>
             <input type="number" step="0.01" name="kgHarvested" placeholder="0.00" required />
           </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
           <div>
             <label>Kg Sold</label>
             <input type="number" step="0.01" name="kgSold" placeholder="0.00" required />
@@ -135,7 +135,7 @@
           <div>
             <label>Waste (Kg)</label>
             <input type="number" step="0.01" name="wasteKg" id="harvestWaste" placeholder="0.00" readonly
-              style="background: #2a2a2a; border-color: #444;" />
+              style="background: var(--bg-primary); border-color: var(--border-glass);" />
           </div>
         </div>
 
@@ -168,10 +168,13 @@
         {{/each}}
       </select>
 
-      <fieldset style="border: 1px solid #333; padding: 20px; border-radius: 8px; background: #1a1a1a;">
-        <legend style="padding: 0 10px; color: #3b82f6; font-weight: bold;">Harvest Details</legend>
+      <fieldset
+        style="border: 1px solid var(--border-glass); padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.2);">
+        <legend style="padding: 0 10px; color: var(--accent-blue); font-weight: bold; font-size: 0.9rem;">Harvest
+          Details</legend>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div class="grid-layout"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px;">
           <div>
             <label>Entry Date</label>
             <input type="date" name="date" id="edit_harvest_date" required />
@@ -180,9 +183,6 @@
             <label>Kg Harvested</label>
             <input type="number" step="0.01" name="kgHarvested" id="edit_harvest_harvested" required />
           </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
           <div>
             <label>Kg Sold</label>
             <input type="number" step="0.01" name="kgSold" id="edit_harvest_sold" required />
@@ -190,7 +190,7 @@
           <div>
             <label>Waste (Kg)</label>
             <input type="number" step="0.01" name="wasteKg" id="edit_harvest_waste" readonly
-              style="background: #2a2a2a; border-color: #444;" />
+              style="background: var(--bg-primary); border-color: var(--border-glass);" />
           </div>
         </div>
 

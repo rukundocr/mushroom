@@ -3,9 +3,9 @@
 </div>
 
 <!-- Project Selector Filter -->
-<div class="auth-card" style="max-width: 100%; margin: 0 0 24px 0; padding: 20px;">
-  <form method="GET" action="/" style="display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap;">
-    <div style="flex: 1; min-width: 240px;">
+<div class="card-glass" style="margin-bottom: 24px;">
+  <form method="GET" action="/" class="flex-wrap" style="align-items: flex-end;">
+    <div style="flex: 1; min-width: 200px;">
       <label
         style="display: block; margin-bottom: 8px; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);">Select
         Project for Analysis</label>
@@ -54,10 +54,10 @@
 </div>
 
 <!-- Charts Grid Section -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-top: 24px;">
+<div class="grid-auto-fit">
 
   <!-- Harvest Trend Chart -->
-  <div class="auth-card" style="padding: 24px;">
+  <div class="card-glass">
     <h3 style="margin-bottom: 24px; color: var(--text-secondary);">Production Trend (Kg)</h3>
     <div style="height: 350px; width: 100%;">
       <canvas id="harvestChart"></canvas>
@@ -65,7 +65,7 @@
   </div>
 
   <!-- Revenue Trend Chart -->
-  <div class="auth-card" style="padding: 24px;">
+  <div class="card-glass">
     <h3 style="margin-bottom: 24px; color: var(--text-secondary);">Revenue Trend (RWF)</h3>
     <div style="height: 350px; width: 100%;">
       <canvas id="revenueChart"></canvas>

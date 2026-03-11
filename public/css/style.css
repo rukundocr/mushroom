@@ -12,6 +12,7 @@
   --sidebar-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   --glass: rgba(30, 41, 59, 0.7);
   --border-glass: rgba(255, 255, 255, 0.1);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -106,6 +107,28 @@ a {
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
+  flex: 1;
+}
+
+/* Common Components */
+.card-glass {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-glass);
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+}
+
+.flex-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.grid-auto-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
 }
 
 /* Sidebar Nav */
@@ -188,8 +211,8 @@ a {
 /* Stats Summary */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
   margin-bottom: 32px;
 }
 
@@ -411,14 +434,20 @@ a {
 @media (max-width: 1024px) {
   .sidebar {
     transform: translateX(-100%);
+    width: 280px;
   }
 
   .sidebar.mobile-open {
     transform: translateX(0);
+    box-shadow: 10px 0 50px rgba(0, 0, 0, 0.5);
   }
 
   .app-main {
     margin-left: 0;
+  }
+
+  .topbar {
+    padding: 0 16px;
   }
 }
 
@@ -427,19 +456,67 @@ a {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
+    margin-bottom: 24px;
   }
 
-  .btn-primary {
+  .btn-primary,
+  .btn-secondary {
     width: 100%;
     justify-content: center;
+    padding: 12px;
   }
 
   .container {
-    padding: 24px 16px;
+    padding: 20px 16px;
   }
 
   .data-table {
     display: block;
+    width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .modal-content {
+    margin: 20px auto;
+    padding: 24px 16px;
+    width: 95%;
+  }
+
+  .grid-auto-fit {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .topbar-user {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar-brand {
+    padding: 24px 16px;
   }
 }
